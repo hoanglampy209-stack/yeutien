@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+html,body{
+width:100%;
+height:100%;
+overflow:hidden;
+background:radial-gradient(circle,#1b0025,#000);
+font-family:Arial,sans-serif;
+}
+
+canvas{
+position:fixed;
+left:0;
+top:0;
+width:100%;
+height:100%;
+z-index:1;
+}
+
+#center{
+position:absolute;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+z-index:100;
+pointer-events:none;
+}
+
+#letter{
+font-size:90px;
+font-weight:bold;
+color:#fff;
+text-shadow:
+0 0 10px #ff66cc,
+0 0 25px #ff66cc,
+0 0 45px #ff1493;
+animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+0%{transform:scale(1);}
+50%{transform:scale(1.15);}
+100%{transform:scale(1);}
+}
+
+.photo{
+position:absolute;
+width:120px;
+height:120px;
+object-fit:cover;
+border-radius:20px;
+box-shadow:
+0 0 20px hotpink,
+0 0 40px deeppink;
+transition:.4s;
+}
+
+.photo:hover{
+transform:scale(1.1);
+}
+
+#p1{}
+#p2{}
+#p3{}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div id="center">
+<div id="letter">L</div>
+</div>
+
+<img src="c:\New folder\ppp.jpg"p1" class="photo">
+<img src="c:\New folder\emmmm7.jpg"p2" class="photo">
+<img src="c:\New folder\emmm2.jpg"p3" class="photo">
+
+<script>
+
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+
+function resize(){
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+}
+resize();
+addEventListener("resize",resize);
+
+const snow=[];
+
+for(let i=0;i<220;i++){
+
+snow.push({
+
+x:Math.random()*innerWidth,
+
+y:Math.random()*innerHeight,
+
+r:Math.random()*3+1,
+
+v:Math.random()*2+0.5
+
+});
+
+}
+
+const hearts=[];
+
+function createHeart(x,y){
+
+for(let i=0;i<18;i++){
+
+hearts.push({
+
+x:x,
+
+y:y,
+
+vx:(Math.random()-0.5)*8,
+
+vy:(Math.random()-0.5)*8,
+
+life:1
+
+});
+
+}
+
+}
+
+addEventListener("pointerdown",e=>{
+
+createHeart(e.clientX,e.clientY);
+
+});
+const p1=document.getElementById("p1");
+const p2=document.getElementById("p2");
+const p3=document.getElementById("p3");
+
+function orbit(img,radius,speed,offset){
+
+img.style.left=
+innerWidth/2+
+Math.cos(performance.now()/1000*speed+offset)*radius-
+60+"px";
+
+img.style.top=
+innerHeight/2+
+Math.sin(performance.now()/1000*speed+offset)*radius-
+60+"px";
+
+}
+
+function drawHeart(h){
+
+ctx.save();
+
+ctx.translate(h.x,h.y);
+
+ctx.scale(.7,.7);
+
+ctx.globalAlpha=h.life;
+
+ctx.fillStyle="#ff5ca4";
+
+ctx.beginPath();
+
+ctx.moveTo(0,-8);
+
+ctx.bezierCurveTo(12,-22,28,-5,0,22);
+
+ctx.bezierCurveTo(-28,-5,-12,-22,0,-8);
+
+ctx.fill();
+
+ctx.restore();
+
+}
+
+function loop(){
+
+requestAnimationFrame(loop);
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="white";
+
+snow.forEach(s=>{
+
+ctx.beginPath();
+
+ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+
+ctx.fill();
+
+s.y+=s.v;
+
+s.x+=Math.sin(s.y/40)*0.5;
+
+if(s.y>innerHeight){
+
+s.y=-5;
+
+s.x=Math.random()*innerWidth;
+
+}
+
+});
+
+hearts.forEach((h,i)=>{
+
+h.x+=h.vx;
+
+h.y+=h.vy;
+
+h.vy-=0.02;
+
+h.life-=0.02;
+
+drawHeart(h);
+
+if(h.life<=0){
+
+hearts.splice(i,1);
+
+}
+
+});
+
+orbit(p1,180,0.8,0);
+
+orbit(p2,240,-0.6,2);
+
+orbit(p3,300,0.5,4);
+
+}
+
+loop();
+
+</script>
+
+</body>
+</html>
